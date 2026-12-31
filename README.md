@@ -1,6 +1,6 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-#Happy New Year!
+# Happy New Year!
 
 A New Year greeting card on a 640x480 VGA screen, drawn entirely by logic: there is no frame buffer and no particle memory. Every pixel is computed from the beam position and a frame counter.
 
