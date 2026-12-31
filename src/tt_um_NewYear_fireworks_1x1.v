@@ -1,5 +1,5 @@
 /*
- * New Year fireworks + HAPPY NEW YEAR! text, 640x480 VGA, one tile.
+ * New Year fireworks + HAPPY NEW YEAR! / MANIGONG BAGONG TAON! greetings, 640x480 VGA, one tile.
  * SPDX-License-Identifier: Apache-2.0
  * Developed by Alexander Co Abad
  *
@@ -7,7 +7,8 @@
  * a ring of sixteen spark streaks with a second inner ring, sags a little, fades and twinkles out. Position, height and
  * colour change with every launch. The two halves of the screen never overlap, so one set of geometry hardware draws
  * both fireworks. There is no frame buffer and no particle memory: every pixel is computed from the frame counter.
- * "HAPPY NEW YEAR!" is drawn with a 7 x 7 block font, revealed letter by letter, with a white shine sweeping over it.
+ * "HAPPY NEW YEAR!" and the Filipino greeting "MANIGONG BAGONG TAON!" share one 7 x 7 block font. They are revealed
+ * letter by letter, one line after the other, with a white shine sweeping over them.
  *
  * Pipeline (kept short for timing):
  *   t0  pix_x, pix_y      -> which firework, pixel position relative to its centre, font lookup
@@ -174,32 +175,81 @@ module tt_um_NewYear_fireworks_1x1 (
         star2 <= star1;
     end
 
-    // ------------------------------------------------------------------ HAPPY NEW YEAR!
-    // 15 cells of 32 x 32 pixels from x = 80, y = 416; 7 x 7 block font drawn at 4 x scale.
+    // ------------------------------------------------------------------ greetings
+    // Line 1: 15 cells of 32 x 32 pixels from x = 80, y = 384; font drawn at 4 x scale.
+    // Line 2: 21 cells of 24 x 32 pixels from x = 68, y = 416; font drawn 3 x wide and 4 x tall, so that it fits.
     wire [5:0] xs   = pix_x[9:4] + 6'd1;            // (pix_x + 16) / 16
     wire [4:0] cell_n = xs[5:1];                    // 3 .. 17 over the text
     wire [3:0] idx  = cell_n[3:0] - 4'd3;
-    wire [2:0] gx   = {xs[0], pix_x[3:2]};
-    wire [2:0] gy   = pix_y[4:2];
-    wire       win_t = (cell_n >= 5'd3) & (cell_n <= 5'd17) & (pix_y[9:5] == 5'd13);
+    wire [2:0] gx_1 = {xs[0], pix_x[3:2]};
+    wire [2:0] gy   = pix_y[4:2] - {2'd0, pix_y[5]};    // line 2 starts 4 pixels lower (rows 12 and 13 differ in pix_y[5])
+    wire       line2 = (pix_y[9:5] == 5'd13);
+    wire       win_1 = (cell_n >= 5'd3) & (cell_n <= 5'd17) & (pix_y[9:5] == 5'd12);
+
+    // line 2 cells are 24 pixels wide, so they are counted instead of sliced out of pix_x
+    reg       on2;
+    reg [1:0] sub2;                                 // 3 screen pixels per font column
+    reg [2:0] col2;                                 // font column 0..7
+    reg [4:0] cell2;                                // letter 0..20
+    always @(posedge clk) begin
+        if (!rst_n)
+            on2 <= 1'b0;
+        else if (pix_x == 10'd67) begin
+            on2   <= 1'b1;
+            sub2  <= 2'd0;
+            col2  <= 3'd0;
+            cell2 <= 5'd0;
+        end else if (on2) begin
+            sub2 <= (sub2 == 2'd2) ? 2'd0 : sub2 + 2'd1;
+            if (sub2 == 2'd2) begin
+                col2 <= col2 + 3'd1;
+                if (col2 == 3'd7) begin
+                    cell2 <= cell2 + 5'd1;
+                    if (cell2 == 5'd20) on2 <= 1'b0;
+                end
+            end
+        end
+    end
+
+    wire [2:0] gx    = line2 ? col2 : gx_1;
+    wire       win_t = line2 ? on2 : win_1;
 
     localparam [3:0] CH_H = 4'd0, CH_A = 4'd1, CH_P = 4'd2, CH_Y = 4'd3, CH_N = 4'd4,
-                     CH_E = 4'd5, CH_W = 4'd6, CH_R = 4'd7, CH_X = 4'd8, CH_SP = 4'd9;
-    reg [3:0] ch;
+                     CH_E = 4'd5, CH_W = 4'd6, CH_R = 4'd7, CH_X = 4'd8, CH_SP = 4'd9,
+                     CH_M = 4'd10, CH_I = 4'd11, CH_G = 4'd12, CH_O = 4'd13, CH_B = 4'd14, CH_T = 4'd15;
+    reg [3:0] ch1;
     always @(*) begin
         case (idx)
-            4'd0:           ch = CH_H;
-            4'd1, 4'd12:    ch = CH_A;
-            4'd2, 4'd3:     ch = CH_P;
-            4'd4, 4'd10:    ch = CH_Y;
-            4'd6:           ch = CH_N;
-            4'd7, 4'd11:    ch = CH_E;
-            4'd8:           ch = CH_W;
-            4'd13:          ch = CH_R;
-            4'd14:          ch = CH_X;
-            default:        ch = CH_SP;
+            4'd0:           ch1 = CH_H;
+            4'd1, 4'd12:    ch1 = CH_A;
+            4'd2, 4'd3:     ch1 = CH_P;
+            4'd4, 4'd10:    ch1 = CH_Y;
+            4'd6:           ch1 = CH_N;
+            4'd7, 4'd11:    ch1 = CH_E;
+            4'd8:           ch1 = CH_W;
+            4'd13:          ch1 = CH_R;
+            4'd14:          ch1 = CH_X;
+            default:        ch1 = CH_SP;
         endcase
     end
+
+    reg [3:0] ch2;                                  // MANIGONG BAGONG TAON!
+    always @(*) begin
+        case (cell2)
+            5'd0:                      ch2 = CH_M;
+            5'd1, 5'd10, 5'd17:        ch2 = CH_A;
+            5'd2, 5'd6, 5'd13, 5'd19:  ch2 = CH_N;
+            5'd3:                      ch2 = CH_I;
+            5'd4, 5'd7, 5'd11, 5'd14:  ch2 = CH_G;
+            5'd5, 5'd12, 5'd18:        ch2 = CH_O;
+            5'd9:                      ch2 = CH_B;
+            5'd16:                     ch2 = CH_T;
+            5'd20:                     ch2 = CH_X;
+            default:                   ch2 = CH_SP;
+        endcase
+    end
+
+    wire [3:0] ch = line2 ? ch2 : ch1;
 
     reg [6:0] bits;                                 // one font row, bit 6 = leftmost column
     always @(*) begin
@@ -243,36 +293,62 @@ module tt_um_NewYear_fireworks_1x1 (
 
             {CH_X, 3'd0}, {CH_X, 3'd1}, {CH_X, 3'd2}, {CH_X, 3'd3}, {CH_X, 3'd5}, {CH_X, 3'd6}: bits = 7'b0011100;
 
+            {CH_M, 3'd0}, {CH_M, 3'd4}, {CH_M, 3'd5}, {CH_M, 3'd6}: bits = 7'b1100011;
+            {CH_M, 3'd1}: bits = 7'b1110111;
+            {CH_M, 3'd2}: bits = 7'b1111111;
+            {CH_M, 3'd3}: bits = 7'b1101011;
+
+            {CH_I, 3'd0}, {CH_I, 3'd6}: bits = 7'b0111110;
+            {CH_I, 3'd1}, {CH_I, 3'd2}, {CH_I, 3'd3}, {CH_I, 3'd4}, {CH_I, 3'd5}: bits = 7'b0011100;
+
+            {CH_G, 3'd0}, {CH_G, 3'd6}: bits = 7'b0111110;
+            {CH_G, 3'd1}, {CH_G, 3'd4}, {CH_G, 3'd5}: bits = 7'b1100011;
+            {CH_G, 3'd2}: bits = 7'b1100000;
+            {CH_G, 3'd3}: bits = 7'b1101111;
+
+            {CH_O, 3'd0}, {CH_O, 3'd6}: bits = 7'b0111110;
+            {CH_O, 3'd1}, {CH_O, 3'd2}, {CH_O, 3'd3}, {CH_O, 3'd4}, {CH_O, 3'd5}: bits = 7'b1100011;
+
+            {CH_B, 3'd0}, {CH_B, 3'd3}, {CH_B, 3'd6}: bits = 7'b1111110;
+            {CH_B, 3'd1}, {CH_B, 3'd2}, {CH_B, 3'd4}, {CH_B, 3'd5}: bits = 7'b1100011;
+
+            {CH_T, 3'd0}: bits = 7'b1111111;
+            {CH_T, 3'd1}, {CH_T, 3'd2}, {CH_T, 3'd3}, {CH_T, 3'd4}, {CH_T, 3'd5}, {CH_T, 3'd6}: bits = 7'b0011100;
+
             default: bits = 7'd0;
         endcase
     end
 
-    // letters appear one by one (8 frames each), stay lit, and start over every 512 frames
-    wire shown = (t[8:7] != 2'd0) | (t[6:3] >= idx);
+    // line 1 appears letter by letter (8 frames each), then line 2 (4 frames each); both start over every 512 frames
+    wire shown1 = (t[8:7] != 2'd0) | (t[6:3] >= idx);
+    wire shown2 = t[8] | (t[7] & (t[6:2] >= cell2));
+    wire shown  = line2 ? shown2 : shown1;
 
     reg [6:0] bits1;
     reg [2:0] gx1;
-    reg       win1, shine1;
+    reg       win1, shine1, low1;                   // low1: pixel belongs to line 2
     always @(posedge clk) begin
         bits1  <= shown ? bits : 7'd0;
         gx1    <= gx;
         win1   <= win_t & video_active;
+        low1   <= line2;
         shine1 <= (pix_x[9:3] == t[6:0]);
     end
 
     wire [7:0] bits_ext = {1'b0, bits1};
     wire       text_px  = win1 & bits_ext[3'd6 - gx1];
 
-    reg tp2, sh2;
+    reg tp2, sh2, low2;
     always @(posedge clk) begin
         tp2 <= text_px;
-        sh2 <= shine1;
+        sh2  <= shine1;
+        low2 <= low1;
     end
 
     // ------------------------------------------------------------------ output (t3)
     reg [5:0] rgb;
     always @(posedge clk) begin
-        if (tp2)                 rgb <= sh2 ? 6'b11_11_11 : 6'b11_10_00;
+        if (tp2)                 rgb <= sh2 ? 6'b11_11_11 : low2 ? 6'b00_11_11 : 6'b11_10_00;
         else if (flash)          rgb <= 6'b11_11_11;
         else if (outer & gate)   rgb <= fading ? col_dim : col;
         else if (inner & gate)   rgb <= fading ? 6'b01_01_01 : 6'b11_11_10;

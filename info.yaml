@@ -4,7 +4,7 @@ project:
   title:        "New Year Fireworks"
   author:       "Alexander Co Abad"
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "VGA fireworks display with HAPPY NEW YEAR! text"
+  description:  "VGA fireworks display with HAPPY NEW YEAR! and MANIGONG BAGONG TAON! greetings"
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     25175000       # Clock frequency in Hz (or 0 if not applicable)
 
