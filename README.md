@@ -1,5 +1,14 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
+#Happy New Year!
+
+A New Year greeting card on a 640x480 VGA screen, drawn entirely by logic: there is no frame buffer and no particle memory. Every pixel is computed from the beam position and a frame counter.
+
+Fireworks: two fireworks go off half a cycle apart, one in each half of the screen, so a single set of geometry hardware draws both. A rocket climbs, flashes and opens into sixteen spark streaks with glowing tails and an inner ring. The sparks sag, fade and twinkle out. Position and colour change with each launch.
+Greetings: "HAPPY NEW YEAR!" and the Filipino "MANIGONG BAGONG TAON!" use a 7 x 7 block font. They appear letter by letter, one line after the other, with a white shine sweeping over them. The sequence repeats every 512 frames.
+Stars: a sparse, fixed star field.
+Colour is 2 bits per channel. The design expects a 25.175 MHz clock.
+
 # Tiny Tapeout Verilog Project Template
 
 - [Read the documentation for project](docs/info.md)
