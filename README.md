@@ -9,6 +9,12 @@ Greetings: "HAPPY NEW YEAR!" and the Filipino "MANIGONG BAGONG TAON!" use a 7 x 
 Stars: a sparse, fixed star field.
 Colour is 2 bits per channel. The design expects a 25.175 MHz clock.
 
+# Layout
+https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/HappyNewYear/tinytapeout.oas&pdk=sky130A
+
+<img width="855" height="602" alt="Screenshot 2026-12-31 at 5 24 45 PM" src="https://github.com/user-attachments/assets/54124e79-6774-4ec9-99ef-0758e1aac7e3" />
+
+
 # Tiny Tapeout Verilog Project Template
 
 - [Read the documentation for project](docs/info.md)
